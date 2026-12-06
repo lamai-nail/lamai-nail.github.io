@@ -101,6 +101,21 @@ h1 em,h2 em{font-style:italic;color:var(--goldink)}
 #tour .tgo{display:block;width:100%;min-height:50px;border-radius:999px;border:1px solid #E2BC8F;background:linear-gradient(180deg,#A8506F,#8C3D5A);color:#fff;font-size:15px;font-weight:600;letter-spacing:.02em;box-shadow:0 10px 22px rgba(140,61,90,.25)}
 #tour .tnote{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){#tour .tcard{animation:none}}
+#coach{position:fixed;inset:0;z-index:44;pointer-events:none}
+#coach[hidden]{display:none}
+#coach .ring{position:fixed;border-radius:18px;pointer-events:none;transition:left .35s var(--ease),top .35s var(--ease),width .35s var(--ease),height .35s var(--ease);animation:coRing 1.6s ease-in-out infinite}
+@keyframes coRing{0%,100%{box-shadow:0 0 0 3px rgba(168,80,111,.9)}50%{box-shadow:0 0 0 8px rgba(168,80,111,.28)}}
+#coach .fing{position:fixed;width:40px;font-size:38px;line-height:1;text-align:center;transition:left .35s var(--ease),top .35s var(--ease);animation:coTap 1.1s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(43,22,38,.3))}
+#coach .fing.dn{animation-name:coTapD}
+@keyframes coTap{0%,100%{transform:none}50%{transform:translateY(-10px)}}
+@keyframes coTapD{0%,100%{transform:none}50%{transform:translateY(10px)}}
+#coach .tip{position:fixed;left:12px;right:12px;margin:0 auto;max-width:360px;padding:12px 14px 10px;border-radius:18px;background:#FFF9F9;border:1px solid var(--gold2);box-shadow:0 14px 34px rgba(43,22,38,.22);pointer-events:auto;color:var(--ink);font-size:14.5px;line-height:1.45;transition:top .35s var(--ease)}
+#coach .cn{font-size:11.5px;letter-spacing:.05em;color:var(--goldink)}
+#coach .cb{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:8px}
+#coach .cb button{min-height:38px;padding:0 16px;border-radius:999px;font-size:13.5px}
+#coach .cx{border:0;background:transparent;color:var(--ink2);text-decoration:underline;margin-right:auto;padding-left:0!important}
+#coach .cnx{border:1px solid #E2BC8F;background:linear-gradient(180deg,#A8506F,#8C3D5A);color:#fff}
+@media (prefers-reduced-motion:reduce){#coach .ring,#coach .fing{animation:none;transition:none}}
 .atelier{display:grid;gap:18px}
 .niche{position:relative;border-radius:999px 999px 28px 28px/200px 200px 28px 28px;overflow:hidden;padding:clamp(70px,9vw,96px) clamp(10px,3vw,40px) clamp(26px,4vw,40px);background:radial-gradient(120% 80% at 50% 0%,#F9DCE3 0%,#EDB9C6 42%,#D497A8 78%,#C2869A 100%);box-shadow:inset 0 18px 40px rgba(120,50,70,.18),inset 0 -20px 40px rgba(90,30,50,.22)}
 .niche::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 46% at 50% -6%,rgba(255,244,230,.85),rgba(255,244,230,0) 70%);pointer-events:none}
@@ -681,9 +696,10 @@ header{background:rgba(253,244,245,.94)}
       <li><b>Đặt lịch</b><span>Chọn ngày và giờ còn trống, để lại tên và số điện thoại.</span></li>
     </ol>
     <button class="tgo" id="tourGo">Bắt đầu chọn mẫu</button>
-    <p class="tnote">Muốn xem lại: Menu › Hướng dẫn đặt lịch</p>
+    <p class="tnote">Sau đó ngón tay sẽ chỉ từng bước ngay trên trang. Muốn xem lại: Menu › Hướng dẫn đặt lịch</p>
   </div>
 </div>
+<div id="coach" hidden><div class="ring"></div><div class="fing" aria-hidden="true">👆</div><div class="tip" role="status" aria-live="polite"><div class="cn" id="coN"></div><div id="coT"></div><div class="cb"><button class="cx" id="coX">Bỏ qua hướng dẫn</button><button class="cnx" id="coNx">Tiếp</button></div></div></div>
 <header>
   <button class="mbtn" id="menuBtn" aria-label="Mở menu: bảng giá, hỏi đáp, ngôn ngữ, nhạc" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="ml" data-t="menu">Menu</span></button>
   <button class="brand" id="home" aria-label="BAVANAIL · về Tủ móng"><img class="b3d" src="a/buom-hong-s.webp" alt="" width="240" height="180"><span class="wm"><b>BAVANAIL</b><small>NAIL ATELIER · HÀ NỘI</small></span></button>
@@ -1128,10 +1144,35 @@ var tour=$('#tour'),tourBack=null;
 function showTour(){if(!tour.hidden)return;tourBack=document.activeElement;tour.hidden=false;try{localStorage.setItem('bvTour','1')}catch(e){}try{$('#tourGo').focus({preventScroll:true})}catch(e){}}
 function hideTour(){if(tour.hidden)return;tour.hidden=true;if(tourBack&&tourBack.focus)try{tourBack.focus({preventScroll:true})}catch(e){}}
 function tourOnce(){var d=false;try{d=localStorage.getItem('bvTour')==='1'}catch(e){}if(!d)showTour()}
-$('#tourGo').onclick=hideTour;$('#tourVeil').onclick=hideTour;
+$('#tourGo').onclick=function(){hideTour();coStart()};$('#tourVeil').onclick=hideTour;
 tour.addEventListener('keydown',function(e){if(e.key==='Escape')hideTour();else if(e.key==='Tab'){e.preventDefault();$('#tourGo').focus()}});
 $('#tourBtn').onclick=function(){closeDr('menu',true);showTour()};
 window.BV_TOUR=function(){return !tour.hidden};
+var coach=$('#coach'),coI=-1,coTm=0,coSc=-1,coRing=coach.querySelector('.ring'),coF=coach.querySelector('.fing'),coTip=coach.querySelector('.tip');
+var CO=[
+ {s:0,q:function(){var b=null,a=0;[].forEach.call(document.querySelectorAll('#cards .card:not(.ph)'),function(c){var r=c.getBoundingClientRect(),w=Math.min(r.right,innerWidth)-Math.max(r.left,0);if(w>a){a=w;b=c}});return b},t:'Chạm một bộ móng bạn thích để xem trên tay và biết giá.'},
+ {s:1,q:'#techs',t:'Đổi kỹ thuật hay thêm dịch vụ, giá tạm tính đổi theo ngay.'},
+ {s:1,q:'#barCta',t:'Ưng rồi thì chạm đây để chọn giờ.'},
+ {s:2,q:'#days',t:'Chọn ngày, rồi chọn giờ còn trống.'},
+ {s:2,q:'#nm',t:'Để lại tên và số điện thoại là xong.'}];
+function coEl(c){return typeof c.q==='function'?c.q():$(c.q)}
+function coStart(){coI=0;coSc=-1;coach.hidden=false;clearInterval(coTm);coTm=setInterval(coTick,250);coTick()}
+function coEnd(){coach.hidden=true;clearInterval(coTm);coI=-1;try{localStorage.setItem('bvTour','1')}catch(e){}}
+function coNext(){coI++;coSc=-1;if(coI>=CO.length)coEnd();else coTick()}
+function coBlk(){if(!tour.hidden)return true;return ['coc','menu','pinD'].some(function(i){var e=document.getElementById(i);return e&&getComputedStyle(e).display!=='none'})}
+function coTick(){if(coI<0)return;while(coI<CO.length&&CO[coI].s<st.scr)coI++;if(coI>=CO.length)return coEnd();
+ var c=CO[coI],e=c.s===st.scr?coEl(c):null,r=e&&e.getBoundingClientRect();
+ if(coBlk()||!r||!r.width||!r.height){coach.style.visibility='hidden';return}coach.style.visibility='';
+ if(coSc!==coI){coSc=coI;$('#coN').textContent='BƯỚC '+(coI+1)+'/'+CO.length;$('#coT').textContent=c.t;$('#coNx').textContent=coI===CO.length-1?'Xong':'Tiếp';
+  if(getComputedStyle(e).position!=='fixed'&&(r.top<70||r.bottom>innerHeight-110)){try{e.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})}catch(x){}}}
+ var W=Math.min(r.width,innerWidth-16),L=Math.max(8,r.left);coRing.style.cssText='left:'+(L-5)+'px;top:'+(r.top-5)+'px;width:'+(W+10)+'px;height:'+(r.height+10)+'px';
+ var dn=r.top+r.height/2>innerHeight*.55,cx=Math.max(8,Math.min(innerWidth-48,L+W/2-20)),th=coTip.offsetHeight;
+ coF.textContent=dn?'👇':'👆';coF.classList.toggle('dn',dn);var fy=dn?r.top-52:r.bottom+6;coF.style.left=cx+'px';coF.style.top=fy+'px';
+ var ty=dn?fy-th-6:fy+50;ty=Math.max(8,Math.min(innerHeight-th-8,ty));coTip.style.top=ty+'px'}
+document.addEventListener('click',function(ev){if(coI<0||coach.contains(ev.target))return;var i=coI,c=CO[i],n=CO[i+1],e=coEl(c);if(e&&e.contains(ev.target)&&(!n||n.s===c.s))setTimeout(function(){if(coI===i)coNext()},400)},true);
+$('#coNx').onclick=coNext;$('#coX').onclick=coEnd;
+addEventListener('keydown',function(e){if(e.key==='Escape'&&coI>=0&&tour.hidden&&!coBlk())coEnd()});
+window.BV_COACH=function(){return coI>=0?coI:-1};
 var tpl=$('#tagSvg').innerHTML;
 function renderCards(){
   var box=$('#cards');box.innerHTML='';
